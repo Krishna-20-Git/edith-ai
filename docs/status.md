@@ -43,3 +43,9 @@ ADR-001: keep initial desktop/local vertical slice unblocked without cloud crede
 - Anonymous Data API checks denied access to all four tables; backend Auth health passed.
 - Supabase security advisor: one warning for the authenticated-callable SECURITY DEFINER hypothesis RPC. Intentional constrained write boundary; anonymous EXECUTE revoked, empty search_path, explicit owner check and lock validated. Review narrowing privileged code before public beta. No claim of a full security audit.
 - Next: evidence normalization/retrieval and competitor intelligence; real Auth session and OAuth smoke remain release gates.
+
+## v0.3 evidence retrieval — 20 Dec 2026
+- Owner-scoped manual note search implemented in local and Supabase adapters. Exact quote offsets, source hashes, deterministic citation IDs; BM25 + signed hash vectors + RRF. No network fetching or AI calls. No DB changes required.
+- 16 backend tests passed (including cross-owner retrieval and cloud transport mock). 30-question synthetic evaluation: 12 sources, 12 chunks; Recall@5 and MRR@10 = 1.0 on 20 answerable questions for all three ranking modes. Only 7/10 unanswerables abstained; candidates on other 3 not factual answers. Tiny labeled smoke corpus, not a real-world performance claim.
+- Evidence UI search and precomputed offline demo examples implemented; frontend build/typecheck verified; browser smoke still pending.
+- Scope revision in docs/adr-002-beta-scope.md. Next: seeded Monte Carlo; live web search only after free-tier quota/account gate and explicit public/redacted confirmation.

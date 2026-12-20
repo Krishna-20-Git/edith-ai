@@ -1,0 +1,81 @@
+[
+  {
+    "query": "particular employer questions",
+    "method": "hybrid",
+    "retrieval_version": "hash-bm25-rrf-v1",
+    "candidate_count": 1,
+    "source_count": 2,
+    "chunk_count": 2,
+    "results": [
+      {
+        "citation_id": "c_6e3a7a4b13360ae1e5f22e59ff21535834a9fc2a9b44bc005c3da9fe94f92145",
+        "source_id": "s1",
+        "source_title": "Sample interview notes",
+        "source_url": "",
+        "recorded_at": "2026-12-20",
+        "source_sha256": "0a9cb0ea38ee06486d695f1d7bfb21c8ecbfd503e8f4853d40a14764eb2abf63",
+        "start_offset": 0,
+        "end_offset": 119,
+        "quote": "Fictional example: a student wants to practise questions for a particular employer rather than browse an unsorted list.",
+        "matched_terms": [
+          "employer",
+          "particular",
+          "questions"
+        ],
+        "lexical_score": 2.079442,
+        "hash_cosine": 0.573524,
+        "rrf_score": 0.03278689,
+        "rank": 1,
+        "verification": "user_provided_unverified"
+      }
+    ],
+    "status": "candidates_found",
+    "note": "Candidate excerpts only; ranking is not factual verification or a probability of relevance."
+  },
+  {
+    "query": "free question banks paid tool",
+    "method": "hybrid",
+    "retrieval_version": "hash-bm25-rrf-v1",
+    "candidate_count": 1,
+    "source_count": 2,
+    "chunk_count": 2,
+    "results": [
+      {
+        "citation_id": "c_1c36aca6caa07593f6901096df26bb281409006f40ef69baa2d27f50d6ee504d",
+        "source_id": "s2",
+        "source_title": "Example counterpoint",
+        "source_url": "",
+        "recorded_at": "2026-12-20",
+        "source_sha256": "baf9227b59f209833a8cc477e625123da8d51852ea7cea6f804e843a2fc6fda8",
+        "start_offset": 0,
+        "end_offset": 108,
+        "quote": "Fictional example: a student prefers free community question banks and is not sure a paid tool is necessary.",
+        "matched_terms": [
+          "banks",
+          "free",
+          "paid",
+          "question",
+          "tool"
+        ],
+        "lexical_score": 3.465736,
+        "hash_cosine": 0.629863,
+        "rrf_score": 0.03278689,
+        "rank": 1,
+        "verification": "user_provided_unverified"
+      }
+    ],
+    "status": "candidates_found",
+    "note": "Candidate excerpts only; ranking is not factual verification or a probability of relevance."
+  },
+  {
+    "query": "railway ticket prices",
+    "method": "hybrid",
+    "retrieval_version": "hash-bm25-rrf-v1",
+    "candidate_count": 0,
+    "source_count": 2,
+    "chunk_count": 2,
+    "results": [],
+    "status": "no_candidate",
+    "note": "Candidate excerpts only; ranking is not factual verification or a probability of relevance."
+  }
+]

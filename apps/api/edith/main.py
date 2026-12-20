@@ -9,7 +9,7 @@ from fastapi import FastAPI, Depends, HTTPException, Header, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ConfigDict
 
-from .contracts import Credentials, ProjectInput, HypothesisInput, EvidenceInput, utc, uid, digest
+from .contracts import Credentials, ProjectInput, HypothesisInput, EvidenceInput, RetrievalInput, utc, uid, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -39,7 +39,7 @@ def create_app(db_path: str|None=None):
             with conn: yield conn
         finally: conn.close()
     with db() as conn: conn.executescript(SCHEMA)
-    app=FastAPI(title="EDITH Development API",version="0.1.0",description="Local-only development checkpoint. No cloud AI or payments.")
+    app=FastAPI(title="EDITH Development API",version="0.3.0",description="Local-only development checkpoint. No cloud AI or payments.")
     app.add_middleware(CORSMiddleware,allow_origins=[os.getenv("APP_ORIGIN","http://localhost:3000")],allow_credentials=False,allow_methods=["GET","POST","PATCH","DELETE"],allow_headers=["Authorization","Content-Type"])
     prefix="/api/v1"
     def account(authorization:str|None=Header(default=None)):
@@ -59,7 +59,7 @@ def create_app(db_path: str|None=None):
         if not row: raise HTTPException(404,"Project not found")
         return dict(row)
     @app.get(prefix+"/health/live")
-    def health(): return {"status":"ok","version":"0.1.0","mode":"local-development","live_enabled":False}
+    def health(): return {"status":"ok","version":"0.3.0","mode":"local-development","live_enabled":False}
     @app.get(prefix+"/health/ready")
     def ready():
         with db() as con: con.execute("SELECT 1").fetchone()
@@ -144,6 +144,13 @@ def create_app(db_path: str|None=None):
             require_project(con,p,who)
             con.execute("INSERT INTO evidence VALUES(?,?,?,?,?,?,?)",(s,p,body.title,body.url,body.excerpt,digest(body.excerpt),utc()))
             return dict(con.execute("SELECT * FROM evidence WHERE id=?",(s,)).fetchone())
+    @app.post(prefix+"/projects/{p}/retrieve")
+    def retrieve_project(p:str,body:RetrievalInput,who=Depends(account)):
+        from .retrieval import retrieve
+        with db() as con:
+            require_project(con,p,who)
+            rows=[dict(r) for r in con.execute("SELECT * FROM evidence WHERE project_id=? ORDER BY retrieved_at DESC,id LIMIT 100",(p,))]
+        return retrieve(rows,body.query,body.k,body.method)
     @app.get(prefix+"/quota")
     def quota(who=Depends(account)): return {"live_enabled":False,"provider_calls":0,"reason":"Phase 1: no providers configured"}
     return app

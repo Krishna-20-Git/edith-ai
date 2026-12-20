@@ -7,7 +7,7 @@ from uuid import UUID
 import httpx
 from fastapi import FastAPI, Depends, HTTPException, Header, Response
 from fastapi.middleware.cors import CORSMiddleware
-from .contracts import Credentials, ProjectInput, HypothesisInput, EvidenceInput, utc, digest
+from .contracts import Credentials, ProjectInput, HypothesisInput, EvidenceInput, RetrievalInput, utc, digest
 
 def validate_settings(url,key):
     if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co",url):
@@ -30,7 +30,7 @@ def create_cloud_app(url=None,key=None,transport=None):
     origin=os.getenv("APP_ORIGIN","http://localhost:3000").rstrip("/")
     if os.getenv("APP_ENV")=="production" and not origin.startswith("https://"):
         raise RuntimeError("Production requires an HTTPS APP_ORIGIN")
-    app=FastAPI(title="EDITH API",version="0.2.0",description="Supabase-backed workspace; AI disabled.")
+    app=FastAPI(title="EDITH API",version="0.3.0",description="Supabase-backed workspace; AI disabled.")
     app.add_middleware(CORSMiddleware,allow_origins=[origin],allow_credentials=False,allow_methods=["GET","POST","PATCH","DELETE"],allow_headers=["Authorization","Content-Type"])
     prefix="/api/v1"
     def call(method,path,token=None,params=None,body=None,prefer=None):
@@ -81,7 +81,7 @@ def create_cloud_app(url=None,key=None,transport=None):
         if not data.get("access_token"): return {"confirmation_required":True}
         return {"access_token":data["access_token"],"token_type":"bearer","user":{"id":user["id"],"email":user["email"]}}
     @app.get(prefix+"/health/live")
-    def health(): return {"status":"ok","version":"0.2.0","mode":"supabase","live_enabled":False}
+    def health(): return {"status":"ok","version":"0.3.0","mode":"supabase","live_enabled":False}
     @app.get(prefix+"/health/ready")
     def ready():
         # Checks Auth service only; tenant access verified with a signed-in smoke test.
@@ -140,6 +140,12 @@ def create_cloud_app(url=None,key=None,transport=None):
     def source(p:str,body:EvidenceInput,who=Depends(account)):
         p=project(who,p)["id"]
         return rest(who,"POST","evidence",body={**body.model_dump(),"project_id":p,"content_hash":digest(body.excerpt)},prefer="return=representation")[0]
+    @app.post(prefix+"/projects/{p}/retrieve")
+    def retrieve_project(p:str,body:RetrievalInput,who=Depends(account)):
+        from .retrieval import retrieve
+        p=project(who,p)["id"]
+        rows=rest(who,"GET","evidence",params={"project_id":"eq."+p,"order":"retrieved_at.desc,id.asc","limit":100})
+        return retrieve(rows,body.query,body.k,body.method)
     @app.get(prefix+"/quota")
     def quota(who=Depends(account)): return {"live_enabled":False,"provider_calls":0,"reason":"Research providers not configured"}
     return app

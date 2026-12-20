@@ -1,13 +1,14 @@
 # EDITH — Evidence-Driven Intelligence for Testing Hypotheses
 
-Original startup validation platform. **Day 1 / v0.2.0 cloud-integration checkpoint.**
+Original startup validation platform. **v0.3.0 evidence-retrieval checkpoint.**
 
 Validate ideas. Challenge assumptions. Build with confidence.
 
 ## Status
 - Next.js, React, TypeScript responsive workspace and offline fictional demo.
 - FastAPI local-only API, SQLite development persistence, hashed test passwords and revocable sessions.
-- Project CRUD with owner checks, immutable hypothesis revisions, and manual evidence notes with content hashes.
+- Project CRUD with owner checks, immutable hypothesis revisions, manual evidence notes with content hashes and hybrid candidate retrieval with exact source citations.
+- Read [retrieval design and evaluation](docs/retrieval.md). No semantic model or external search yet.
 - Interactive simple monthly revenue versus fixed-cost calculator (NOT Monte Carlo).
 - No AI calls, web scraping, public deployment or paid resources. Local-mode production startup intentionally fails: local auth is not a production auth system. No private or genuine passwords/data should be entered in this checkpoint.
 - Supabase adapter and fresh-project RLS migration implemented; hosted project setup and actual two-user smoke pending. See docs/supabase-setup.md.

@@ -34,7 +34,11 @@ class CloudTests(unittest.TestCase):
                 if r.method=="DELETE":return httpx.Response(204)
                 return httpx.Response(200,json=[{"id":PID,"workspace_id":WID,"title":"Example"}])
             if p=="/rest/v1/rpc/edith_save_hypothesis":return httpx.Response(200,json={"id":OTHER,"version":1})
-            if p=="/rest/v1/evidence":return httpx.Response(201,json=[{"id":OTHER,**json.loads(r.content)}])
+            if p=="/rest/v1/evidence":
+                if r.method=="GET":
+                    assert r.url.params.get("project_id")=="eq."+PID
+                    return httpx.Response(200,json=[{"id":OTHER,"title":"Mock source","excerpt":"Company interview practice","url":""}])
+                return httpx.Response(201,json=[{"id":OTHER,**json.loads(r.content)}])
             if p=="/auth/v1/logout":return httpx.Response(204)
             raise AssertionError(f"unexpected {p}")
         self.client=TestClient(create_cloud_app("https://example.supabase.co",KEY,httpx.MockTransport(respond)))
@@ -72,6 +76,13 @@ class CloudTests(unittest.TestCase):
         r=self.client.post(f"/api/v1/projects/{PID}/sources",headers=HEAD,json={"title":"Manual source","excerpt":"Sample"})
         self.assertEqual(r.status_code,201)
         self.assertEqual(len(r.json()["content_hash"]),64)
+    def test_retrieval_scoped_before_evidence_fetch(self):
+        r=self.client.post(f"/api/v1/projects/{PID}/retrieve",headers=HEAD,json={"query":"company practice"})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["results"][0]["source_id"],OTHER)
+        before=len([x for x in self.requests if x.url.path=="/rest/v1/evidence"])
+        self.assertEqual(self.client.post(f"/api/v1/projects/{OTHER}/retrieve",headers=HEAD,json={"query":"company practice"}).status_code,404)
+        self.assertEqual(len([x for x in self.requests if x.url.path=="/rest/v1/evidence"]),before)
     def test_guard_and_logout(self):
         self.assertEqual(self.client.post("/api/v1/auth/logout",headers=HEAD).status_code,204)
         for key in ["sb_secret_sensitive","garbage"]:

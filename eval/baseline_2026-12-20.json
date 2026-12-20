@@ -1,0 +1,41 @@
+{
+  "corpus_sources": 12,
+  "corpus_chunks": 12,
+  "answerable_questions": 20,
+  "unanswerable_questions": 10,
+  "methods": {
+    "lexical": {
+      "recall_at_5_answerable": 1.0,
+      "mrr_at_10_answerable": 1.0,
+      "unanswerable_no_candidate": 7,
+      "unanswerable_candidates": [
+        "company interview exact success percentage",
+        "students paid subscription conversion statistics",
+        "recording consent legally enforceable jurisdiction"
+      ],
+      "elapsed_ms": 19.54
+    },
+    "hash": {
+      "recall_at_5_answerable": 1.0,
+      "mrr_at_10_answerable": 1.0,
+      "unanswerable_no_candidate": 7,
+      "unanswerable_candidates": [
+        "company interview exact success percentage",
+        "students paid subscription conversion statistics",
+        "recording consent legally enforceable jurisdiction"
+      ],
+      "elapsed_ms": 42.71
+    },
+    "hybrid": {
+      "recall_at_5_answerable": 1.0,
+      "mrr_at_10_answerable": 1.0,
+      "unanswerable_no_candidate": 7,
+      "unanswerable_candidates": [
+        "company interview exact success percentage",
+        "students paid subscription conversion statistics",
+        "recording consent legally enforceable jurisdiction"
+      ],
+      "elapsed_ms": 29.36
+    }
+  }
+}
