@@ -28,3 +28,11 @@ ADR-001: keep initial desktop/local vertical slice unblocked without cloud crede
 - Frontend TypeScript check and Next.js static production build: passed on 20 Dec 2026.
 - Browser smoke script created. Execution blocked because system Chromium binary was absent and browser download returned 403. Not marked passed.
 - No GitHub remote authenticated; a local repo only. No hosted service provisioned.
+
+## v0.2 cloud integration — 20 Dec 2026
+- Implemented separate Supabase Auth and RLS-scoped PostgREST adapter; refuses secret keys and AI enablement.
+- Fresh-project migration includes owner policies for workspaces, projects, evidence and immutable hypothesis revisions with a locked, ownership-checking RPC.
+- 11 backend unit/HTTP-contract tests passed (6 local + 5 cloud-mock). Hosted two-user RLS verification is pending; the owner must create the Free project and run the migration.
+- Email/password + confirmation for initial smoke; GitHub OAuth and refresh pending.
+- Embedded PostgreSQL (PGlite) migration and RLS regression: passed using simulated Auth roles/identity, including cross-tenant denial and cascade deletion. Hosted Auth/PostgREST smoke still pending.
+- Frontend typecheck and static build passed after cloud-mode UI changes; browser test pending.

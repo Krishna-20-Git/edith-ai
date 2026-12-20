@@ -9,33 +9,7 @@ from fastapi import FastAPI, Depends, HTTPException, Header, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ConfigDict
 
-def utc(): return datetime.now(timezone.utc).isoformat()
-def uid(): return str(uuid4())
-def digest(token): return hashlib.sha256(token.encode()).hexdigest()
-
-class Credentials(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-    password: str = Field(min_length=10, max_length=128)
-
-class ProjectInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    title: str = Field(min_length=1, max_length=120)
-    idea: str = Field(min_length=1, max_length=8000)
-    segment: str = Field(default="", max_length=300)
-    geography: str = Field(default="", max_length=150)
-
-class HypothesisInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    statement: str = Field(min_length=1, max_length=1000)
-    metric: str = Field(min_length=1, max_length=250)
-    threshold: str = Field(min_length=1, max_length=250)
-
-class EvidenceInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    title: str = Field(min_length=1,max_length=150)
-    url: str = Field(default="", max_length=1500, pattern=r"^(https?://[^\s]+)?$")
-    excerpt: str = Field(min_length=1,max_length=4000)
+from .contracts import Credentials, ProjectInput, HypothesisInput, EvidenceInput, utc, uid, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -174,4 +148,11 @@ def create_app(db_path: str|None=None):
     def quota(who=Depends(account)): return {"live_enabled":False,"provider_calls":0,"reason":"Phase 1: no providers configured"}
     return app
 
-app=create_app()
+def configured_app():
+    mode=os.getenv("EDITH_STORAGE","local")
+    if mode=="local": return create_app()
+    if mode=="supabase":
+        from .cloud import create_cloud_app
+        return create_cloud_app()
+    raise RuntimeError("Unknown EDITH_STORAGE")
+app=configured_app()
